@@ -9,6 +9,9 @@ public struct GuardStatusDisplay: Equatable, Sendable {
     }
     public var headline: Headline
     public var tamperWarning: Bool
+    public init(headline: Headline, tamperWarning: Bool) {
+        self.headline = headline; self.tamperWarning = tamperWarning
+    }
     public var needsAttention: Bool {
         switch headline {
         case .daemonDown, .unknown, .offPending: return true
