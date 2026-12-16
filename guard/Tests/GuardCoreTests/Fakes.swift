@@ -7,6 +7,7 @@ final class FakeShell: Shell, @unchecked Sendable {
     var dns: [String: [String]]
     var listingOverride: String?
     var calls: [[String]] = []
+    var psOutput = ""
 
     init(dns: [String: [String]], order: [String]? = nil) {
         self.dns = dns
@@ -18,6 +19,7 @@ final class FakeShell: Shell, @unchecked Sendable {
 
     func run(_ executable: String, _ args: [String]) throws -> ShellResult {
         calls.append([executable] + args)
+        if executable == "/bin/ps" { return ShellResult(status: 0, stdout: psOutput) }
         guard executable == "/usr/sbin/networksetup" else { return ShellResult(status: 0, stdout: "") }
         switch args.first {
         case "-listallnetworkservices":

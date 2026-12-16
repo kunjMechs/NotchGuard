@@ -91,6 +91,7 @@ public struct Engine {
         if st.enabled {
             if now.timeIntervalSince(st.listUpdatedAt) >= Self.refreshInterval, refresh(&st, now: now) { expected = true }
             try enforce(&st, now: now, expected: expected)
+            limitSpotify()
         }
         st.lastRunAt = now
         try save(st)
@@ -108,6 +109,15 @@ public struct Engine {
     }
 
     // MARK: helpers
+
+    /// Quits Spotify once it has run 10 minutes (TERM first; KILL if it is still there 2 minutes later).
+    private func limitSpotify() {
+        guard let ps = try? shell.run("/bin/ps", ["-axo", "pid=,etime=,comm="]) else { return }
+        for p in SpotifyLimit.overdue(psOutput: ps.stdout) {
+            let signal = p.age >= SpotifyLimit.limitSeconds + 120 ? "-KILL" : "-TERM"
+            _ = try? shell.run("/bin/kill", [signal, String(p.pid)])
+        }
+    }
 
     private func enforce(_ st: inout GuardState, now: Date, expected: Bool) throws {
         var flush = false
