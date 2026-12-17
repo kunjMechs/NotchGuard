@@ -2,3 +2,4 @@ app/
 guard/.build/
 .DS_Store
 .derived/
+.superpowers/
